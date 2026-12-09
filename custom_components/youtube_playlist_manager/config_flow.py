@@ -3,6 +3,7 @@ import logging
 from homeassistant.helpers import config_entry_oauth2_flow
 
 class ConfigFlow(config_entry_oauth2_flow.AbstractOAuth2FlowHandler, domain="youtube_playlist_manager"):
+    DOMAIN = "youtube_playlist_manager"
     VERSION = 1
 
     @property
