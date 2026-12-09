@@ -1,0 +1,1 @@
+{"config":{"step":{"pick_implementation":{"title":"Choose Google credentials"}},"abort":{"already_configured":"Already configured","oauth_error":"Google authorization failed"}},"application_credentials":{"description":"Enable YouTube Data API v3 and create a Google Web OAuth client."}}
