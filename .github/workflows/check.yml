@@ -9,3 +9,5 @@ jobs:
         with:
           python-version: '3.13'
       - run: python -m compileall -q custom_components
+
+      - run: node --check custom_components/youtube_playlist_manager/www/panel.js
