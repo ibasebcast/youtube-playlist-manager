@@ -1,7 +1,7 @@
 {
   "domain": "youtube_playlist_manager",
   "name": "YouTube Playlist Manager",
-  "version": "2026.12.2",
+  "version": "2026.12.3",
   "config_flow": true,
   "dependencies": [
     "application_credentials",

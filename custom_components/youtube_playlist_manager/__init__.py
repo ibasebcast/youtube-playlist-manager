@@ -21,12 +21,16 @@ async def async_setup_entry(hass, entry):
         if action == "list_playlists":
             return {"items":await api.pages("playlists",{"part":"snippet,status","mine":"true"})}
         if action == "list_videos":
-            return {"items":await api.pages("playlistItems",{"part":"snippet","playlistId":d["playlist_id"]})}
+            items = await api.pages("playlistItems",{"part":"snippet","playlistId":d["playlist_id"]})
+            durations = await api.durations([v["snippet"]["resourceId"]["videoId"] for v in items])
+            return {"items":items,"durations":durations}
         if action == "search":
             return {"items":await api.search(d["query"])}
         if action == "create_playlist":
             result = await api.request("POST","playlists",{"part":"snippet,status"},{"snippet":{"title":d["title"],"description":d["description"]},"status":{"privacyStatus":d["privacy"]}})
             return {"id":result["id"],"url":"https://www.youtube.com/playlist?list="+result["id"]}
+        if action == "update_playlist":
+            await api.request("PUT","playlists",{"part":"snippet,status"},{"id":d["playlist_id"],"snippet":{"title":d["title"],"description":d["description"]},"status":{"privacyStatus":d["privacy"]}})
         if action == "add_videos":
             return await api.add(d["playlist_id"],d["video_ids"])
         if action == "move_video":
@@ -42,6 +46,7 @@ async def async_setup_entry(hass, entry):
         "list_videos": {vol.Required("playlist_id"):cv.string},
         "search": {vol.Required("query"):cv.string},
         "create_playlist": {vol.Required("title"):cv.string,vol.Optional("description",default=""):cv.string,vol.Optional("privacy",default="unlisted"):vol.In(["private","public","unlisted"])},
+        "update_playlist": {vol.Required("playlist_id"):cv.string,vol.Required("title"):cv.string,vol.Required("description"):cv.string,vol.Required("privacy"):vol.In(["private","public","unlisted"])},
         "add_videos": {vol.Required("playlist_id"):cv.string,vol.Required("video_ids"):vol.All(cv.ensure_list,[vol.Match(r"^[A-Za-z0-9_-]{11}$")])},
         "move_video": {vol.Required("item_id"):cv.string,vol.Required("playlist_id"):cv.string,vol.Required("video_id"):cv.string,vol.Required("position"):cv.non_negative_int},
         "remove_video": {vol.Required("item_id"):cv.string},
@@ -54,6 +59,6 @@ async def async_setup_entry(hass, entry):
 
 async def async_unload_entry(hass, entry):
     async_remove_panel(hass)
-    for name in ("list_playlists","list_videos","search","create_playlist","add_videos","move_video","remove_video","delete_playlist"):
+    for name in ("list_playlists","list_videos","search","create_playlist","update_playlist","add_videos","move_video","remove_video","delete_playlist"):
         hass.services.async_remove(DOMAIN,name)
     return True

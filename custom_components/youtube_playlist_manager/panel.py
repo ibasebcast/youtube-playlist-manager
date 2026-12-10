@@ -13,7 +13,7 @@ async def async_register_panel(hass):
         hass, frontend_url_path="youtube-playlists",
         webcomponent_name="youtube-playlist-panel",
         sidebar_title="YouTube Playlists", sidebar_icon="mdi:youtube",
-        module_url=URL + "/panel.js?v=2026.12.2", require_admin=True,
+        module_url=URL + "/panel.js?v=2026.12.3", require_admin=True,
     )
 
 def async_remove_panel(hass):

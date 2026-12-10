@@ -1,9 +1,11 @@
+# 2026.12.3
+
+- Playlist metadata editing, runtime, drag and drop, bulk song search with review, holiday presets, cached searches and API error reasons.
+
 # 2026.12.2
 
-- Native responsive sidebar panel for administrators.
-- Playlist browsing, creation, search, bulk URL entry, removal and ordering.
-- Versioned frontend assets.
+- Native responsive sidebar and playlist editor.
 
 # 2026.12.1
 
-- Correct OAuth config flow domain.
+- OAuth domain fix.
