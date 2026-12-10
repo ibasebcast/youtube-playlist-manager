@@ -1,3 +1,7 @@
+# 2026.12.5
+
+- Fix integration setup failure caused by unsupported position validator.
+
 # 2026.12.4
 
 - Correct bulk URL parsing, require explicit match review, and guard drag input.
