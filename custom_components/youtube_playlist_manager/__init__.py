@@ -4,6 +4,7 @@ from homeassistant.core import SupportsResponse
 from homeassistant.helpers import config_entry_oauth2_flow as oauth
 from homeassistant.helpers import config_validation as cv
 from .api import YouTube
+from .panel import async_register_panel, async_remove_panel
 
 DOMAIN = "youtube_playlist_manager"
 
@@ -28,6 +29,8 @@ async def async_setup_entry(hass, entry):
             return {"id":result["id"],"url":"https://www.youtube.com/playlist?list="+result["id"]}
         if action == "add_videos":
             return await api.add(d["playlist_id"],d["video_ids"])
+        if action == "move_video":
+            await api.request("PUT","playlistItems",{"part":"snippet"},{"id":d["item_id"],"snippet":{"playlistId":d["playlist_id"],"resourceId":{"kind":"youtube#video","videoId":d["video_id"]},"position":d["position"]}})
         if action == "remove_video":
             await api.request("DELETE","playlistItems",{"id":d["item_id"]})
         if action == "delete_playlist":
@@ -40,14 +43,17 @@ async def async_setup_entry(hass, entry):
         "search": {vol.Required("query"):cv.string},
         "create_playlist": {vol.Required("title"):cv.string,vol.Optional("description",default=""):cv.string,vol.Optional("privacy",default="unlisted"):vol.In(["private","public","unlisted"])},
         "add_videos": {vol.Required("playlist_id"):cv.string,vol.Required("video_ids"):vol.All(cv.ensure_list,[vol.Match(r"^[A-Za-z0-9_-]{11}$")])},
+        "move_video": {vol.Required("item_id"):cv.string,vol.Required("playlist_id"):cv.string,vol.Required("video_id"):cv.string,vol.Required("position"):cv.non_negative_int},
         "remove_video": {vol.Required("item_id"):cv.string},
         "delete_playlist": {vol.Required("playlist_id"):cv.string},
     }
     for name, schema in schemas.items():
         hass.services.async_register(DOMAIN,name,handle,schema=vol.Schema(schema),supports_response=SupportsResponse.OPTIONAL)
+    await async_register_panel(hass)
     return True
 
 async def async_unload_entry(hass, entry):
-    for name in ("list_playlists","list_videos","search","create_playlist","add_videos","remove_video","delete_playlist"):
+    async_remove_panel(hass)
+    for name in ("list_playlists","list_videos","search","create_playlist","add_videos","move_video","remove_video","delete_playlist"):
         hass.services.async_remove(DOMAIN,name)
     return True
