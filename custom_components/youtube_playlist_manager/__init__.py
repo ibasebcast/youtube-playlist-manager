@@ -48,7 +48,7 @@ async def async_setup_entry(hass, entry):
         "create_playlist": {vol.Required("title"):cv.string,vol.Optional("description",default=""):cv.string,vol.Optional("privacy",default="unlisted"):vol.In(["private","public","unlisted"])},
         "update_playlist": {vol.Required("playlist_id"):cv.string,vol.Required("title"):cv.string,vol.Required("description"):cv.string,vol.Required("privacy"):vol.In(["private","public","unlisted"])},
         "add_videos": {vol.Required("playlist_id"):cv.string,vol.Required("video_ids"):vol.All(cv.ensure_list,[vol.Match(r"^[A-Za-z0-9_-]{11}$")])},
-        "move_video": {vol.Required("item_id"):cv.string,vol.Required("playlist_id"):cv.string,vol.Required("video_id"):cv.string,vol.Required("position"):cv.non_negative_int},
+        "move_video": {vol.Required("item_id"):cv.string,vol.Required("playlist_id"):cv.string,vol.Required("video_id"):cv.string,vol.Required("position"):vol.All(vol.Coerce(int), vol.Range(min=0))},
         "remove_video": {vol.Required("item_id"):cv.string},
         "delete_playlist": {vol.Required("playlist_id"):cv.string},
     }
